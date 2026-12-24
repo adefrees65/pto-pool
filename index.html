@@ -3,82 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PTO planner</title>
-<meta name="description" content="Plan your trips for the year and see whether you'll have enough PTO.">
+<title>PTO pool</title>
+<meta name="description" content="See whether you'll have enough PTO for the trips you want to take.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <p class="name">PTO planner</p>
-  <div class="actions">
-    <button type="button" id="own" class="main">Start my own plan</button>
-    <button type="button" id="sample">Show the sample</button>
-    <button type="button" id="save">Save a copy</button>
-    <button type="button" id="open">Open a copy</button>
-    <input type="file" id="file" accept=".json,application/json" hidden>
-  </div>
+<header class="band">
+  <p class="name"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ring"/></svg>PTO pool</p>
+  <h1 id="headline"></h1>
+  <p id="detail"></p>
 </header>
+
 <main>
-  <section class="answer">
-    <h1 id="headline"></h1>
-    <p id="detail"></p>
-    <p id="sampleNote" class="quiet">This is a made-up plan, so change anything. Try switching a road trip day to flex or remote.</p>
-    <p id="status" role="status"></p>
+  <div id="pool"></div>
+
+  <section class="sign band" aria-label="Your PTO">
+    <form id="settings">
+      <p class="fill">
+        I have <input name="balance" type="number" step="any" aria-label="Hours of PTO you have"> hours of PTO and
+        <input name="flex" type="number" step="1" min="0" class="tiny" aria-label="Flex days you have"> flex days as of
+        <input name="asOf" type="date" aria-label="Date of this balance">.
+        I get <input name="accrual" type="number" step="any" min="0" aria-label="Hours added each payday"> more hours
+        <select name="every" aria-label="How often"><option value="7">every week</option><option value="14">every two weeks</option><option value="semimonthly">on the 15th and last day</option><option value="monthly">once a month</option></select>,
+        next on <input name="payday" type="date" aria-label="Next payday">.
+      </p>
+      <div class="row">
+        <button type="button" id="own" class="main">Use my own numbers</button>
+        <span id="sampleNote">This one's made up. Tap things and see what happens.</span>
+      </div>
+      <details>
+        <summary>Company rules and holidays</summary>
+        <div class="rules">
+          <div class="limits">
+            <label>Hours in a day off<input name="hoursPerDay" type="number" step="any" min="0"></label>
+            <label>Most hours you can hold<input name="cap" type="number" step="any" min="0" placeholder="No limit"></label>
+            <label>Most hours kept into January<input name="carryover" type="number" step="any" min="0" placeholder="All of them"></label>
+            <label class="check"><input name="flexExpires" type="checkbox"> Flex days expire December 31</label>
+          </div>
+          <div>
+            <ul id="holidays"></ul>
+            <div class="newHoliday">
+              <label>Another holiday<input id="holName" type="text" maxlength="60" placeholder="Name"></label>
+              <label>Date<input id="holDate" type="date"></label>
+              <button type="button" id="holAdd">Add</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </form>
   </section>
 
-  <div class="columns">
-    <div class="work">
-      <section aria-labelledby="tripsH">
-        <div class="head"><h2 id="tripsH">Trips</h2><button type="button" id="add">Add a trip</button></div>
-        <div id="trips"></div>
-      </section>
+  <section class="band" aria-labelledby="tripsH">
+    <div class="head"><h2 id="tripsH">Trips</h2><button type="button" id="add" class="main">Add a trip</button></div>
+    <p class="key"><span>Tap a day to change it.</span><span id="key"></span></p>
+    <div id="trips"></div>
+  </section>
 
-      <section aria-labelledby="chartH">
-        <h2 id="chartH">Your balance over time</h2>
-        <p class="quiet">Hours of PTO left each day. Shaded areas are trips.</p>
-        <div id="chart" class="chart"></div>
-      </section>
-
-      <section aria-labelledby="calH">
-        <div class="head"><h2 id="calH">Calendar</h2><div id="years" class="seg" role="group" aria-label="Year"></div></div>
-        <fieldset class="brush"><legend>Choose a kind of day, then select dates to mark them</legend><div id="brush"></div></fieldset>
-        <div id="calendar" class="months"></div>
-      </section>
-    </div>
-
-    <aside>
-      <section aria-labelledby="setH">
-        <h2 id="setH">Your PTO</h2>
-        <p class="quiet">Your pay stub or HR system should have these.</p>
-        <form id="settings">
-          <label>Hours you have now<input name="balance" type="number" step="any"></label>
-          <label>As of<input name="asOf" type="date"></label>
-          <label>Hours added each payday<input name="accrual" type="number" step="any" min="0"></label>
-          <label>Paid<select name="every"><option value="7">Every week</option><option value="14">Every two weeks</option><option value="semimonthly">15th and last day</option><option value="monthly">Once a month</option></select></label>
-          <label>Next payday<input name="payday" type="date"></label>
-          <label>Hours in a day off<input name="hoursPerDay" type="number" step="any" min="0"></label>
-          <label>Most hours you can hold<input name="cap" type="number" step="any" min="0" placeholder="No limit"></label>
-          <label>Most hours kept into January<input name="carryover" type="number" step="any" min="0" placeholder="All of them"></label>
-          <label>Flex days you have now<input name="flex" type="number" step="1" min="0"></label>
-          <label class="check"><input name="flexExpires" type="checkbox"> Flex days expire December 31</label>
-        </form>
-      </section>
-      <section aria-labelledby="holH">
-        <h2 id="holH">Holidays</h2>
-        <p class="quiet">Common US holidays are filled in. If you can work one and take a day later, choose "Earns flex".</p>
-        <ul id="holidays"></ul>
-        <form id="addHoliday">
-          <label>Date<input name="date" type="date" required></label>
-          <label>Name<input name="name" type="text" maxlength="60" required></label>
-          <button>Add a holiday</button>
-        </form>
-      </section>
-    </aside>
-  </div>
+  <section class="band year" aria-labelledby="yearH">
+    <h2 id="yearH">The whole year</h2>
+    <p>Tap a workday for a one-off day away. Tap a weekend you worked to earn a flex day.</p>
+    <div id="months"></div>
+    <button type="button" id="more" hidden>Show more months</button>
+  </section>
 </main>
-<footer>
-  <p>Your plan stays in this browser and is never sent anywhere. Check the totals against your HR system before you book.</p>
+
+<footer class="band">
+  <p>Your plan stays in this browser and is never sent anywhere. Check the totals with HR before you book.</p>
+  <div class="row">
+    <button type="button" id="save">Save a copy</button>
+    <button type="button" id="open">Open a copy</button>
+    <button type="button" id="sample">Bring back the sample</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
 </footer>
+<p id="status" role="status"></p>
+
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="6"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#e8412f" stroke-width="6" stroke-dasharray="5.89 5.89" stroke-dashoffset="2.9"/><circle cx="12" cy="12" r="10.8" fill="none" stroke="#0c2a4d" stroke-width="1.3"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#0c2a4d" stroke-width="1.3"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12.2" r="5" fill="#fff" stroke="#0c2a4d" stroke-width="1.6"/><path d="M12 1.6v3M12.3 19.6l-.1 3M1.7 12.4l3-.2M19.4 12l3 .3M4.5 4.8l2.2 2M17.4 17.5l2.1 2.2M4.7 19.5l2.1-2.1M17.3 6.9l2.2-2.3" stroke="#0c2a4d" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="laptop" viewBox="0 0 24 24"><path d="M4.6 5.2l14.6-.3.3 10.6-15 .2z" fill="#bfeaf0" stroke="#0c2a4d" stroke-width="1.6" stroke-linejoin="round"/><path d="M1.8 18.8l20.5-.2-1.8-3-16.8.1z" fill="#fff" stroke="#0c2a4d" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 2.2l.4 20" stroke="#0c2a4d" stroke-width="1.8" stroke-linecap="round"/><path d="M5.4 3.4c4.700-1.600 8 2.400 14.200.4l-3 4.600 3.200 4.500c-5.600 1.900-9.300-1.800-14.200-.2z" fill="#e8412f" stroke="#0c2a4d" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd23f" stroke="#0c2a4d" stroke-width="1.6"/><path d="M12 7.400v9.300M7.300 12.100h9.400" stroke="#0c2a4d" stroke-width="2.200" stroke-linecap="round"/></symbol>
+</svg>
 <script src="planner.js"></script>
 <script src="app.js"></script>
 </body>

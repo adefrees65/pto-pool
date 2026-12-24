@@ -153,6 +153,26 @@
     return { ...plan, trips, days };
   }
 
+  const TRIP_TAPS = ['pto', 'flex', 'remote', 'off'], DAY_TAPS = ['work', 'pto', 'flex', 'earn', 'off'], WEEKEND_TAPS = ['weekend', 'earn'];
+
+  /* Moves a day to its next kind. A maybe trip is treated as counted, so its days can be planned too. */
+  function tapDay(plan, d) {
+    const full = { ...plan, trips: plan.trips.map(t => ({ ...t, skip: false })) };
+    const taps = isWeekend(d) ? WEEKEND_TAPS : plan.trips.some(t => inTrip(t, d)) ? TRIP_TAPS : DAY_TAPS;
+    const next = taps[(taps.indexOf(dayType(full, d)) + 1) % taps.length];
+    const days = { ...plan.days };
+    delete days[d];
+    if (dayType({ ...full, days }, d) !== next) days[d] = next;
+    return { ...plan, days };
+  }
+
+  /* Sets every weekday of a trip to one kind. */
+  function fillTrip(plan, id, use) {
+    const trip = plan.trips.find(t => t.id === id), days = { ...plan.days };
+    for (const d of Object.keys(days)) if (inTrip(trip, d)) delete days[d];
+    return { ...plan, days, trips: plan.trips.map(t => t === trip ? { ...t, use } : t) };
+  }
+
   /* Reads a saved plan. Refuses anything that isn't one and drops parts it doesn't know. */
   function readPlan(raw) {
     const fail = () => { throw new Error("That file isn't a PTO plan."); };
@@ -180,6 +200,6 @@
     return plan;
   }
 
-  const api = { addDays, dow, isDate, isWeekend, planEnd, usHolidays, blankPlan, samplePlan, dayType, project, checkTrip, changeTrip, readPlan };
+  const api = { addDays, dow, isDate, isWeekend, planEnd, usHolidays, blankPlan, samplePlan, dayType, project, checkTrip, changeTrip, tapDay, fillTrip, readPlan };
   if (typeof module !== 'undefined') module.exports = api; else root.Planner = api;
 })(this);

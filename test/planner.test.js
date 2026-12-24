@@ -177,3 +177,28 @@ test('a finished or half-typed trip is not counted', () => {
   const r = P.project(plan({ trips: [trip('', '2027-03-08'), trip('2027-03-09', '', 'pto', 'B')] }));
   assert.equal(r.days.reduce((n, d) => n + d.hours, 0), 0);
 });
+test('tapping a trip day goes PTO, flex, remote, holiday, then back to PTO', () => {
+  let p = plan({ trips: [trip('2027-03-08', '2027-03-09')] }); const seen = [];
+  for (let i = 0; i < 4; i++) { p = P.tapDay(p, '2027-03-08'); seen.push(P.dayType(p, '2027-03-08')); }
+  assert.deepEqual(seen, ['flex', 'remote', 'off', 'pto']);
+  assert.deepEqual(p.days, {});
+});
+test('tapping an ordinary day goes PTO, flex, work and earn flex, holiday, then back', () => {
+  let p = plan(); const seen = [];
+  for (let i = 0; i < 5; i++) { p = P.tapDay(p, '2027-03-08'); seen.push(P.dayType(p, '2027-03-08')); }
+  assert.deepEqual(seen, ['pto', 'flex', 'earn', 'off', 'work']);
+});
+test('tapping a weekend logs a flex day earned, and again clears it', () => {
+  const once = P.tapDay(plan(), '2027-03-06');
+  assert.equal(P.dayType(once, '2027-03-06'), 'earn');
+  assert.deepEqual(P.tapDay(once, '2027-03-06').days, {});
+});
+test('days of a maybe trip can be tapped before it counts', () => {
+  const p = P.tapDay(plan({ trips: [{ ...trip('2027-03-08', '2027-03-09'), skip: true }] }), '2027-03-08');
+  assert.equal(P.project(p).trips[0].days[0].type, 'flex');
+});
+test('setting every day of a trip clears its marks and leaves others', () => {
+  const p = P.fillTrip(plan({ trips: [trip('2027-03-08', '2027-03-10')], days: { '2027-03-09': 'flex', '2027-04-01': 'pto' } }), 'Trip', 'remote');
+  assert.equal(p.trips[0].use, 'remote');
+  assert.deepEqual(p.days, { '2027-04-01': 'pto' });
+});
