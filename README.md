@@ -1,4 +1,7 @@
-![PTO pool. A year of PTO drawn as a swimming pool, with a made-up road trip that drains it 17.5 hours below the floor.](assets/screenshot.png)
+<picture>
+  <source media="(max-width: 900px)" srcset="assets/cover-small.svg">
+  <img src="assets/cover.svg" width="100%" alt="PTO pool. The headline asks 'Will I have any PTO left by May?' Under it, a swimming pool's water level climbs, then drops through the floor.">
+</picture>
 
 # PTO pool
 
@@ -11,6 +14,8 @@ It's one page that opens in your browser. There's nothing to install and no acco
 An HR system shows the PTO you have today. It's harder to see what you'll have in May, after a wedding in February.
 
 I made the first version for one person's year of travel. We used it to decide which days of a trip to count as PTO, where to use or save flex time, and what other trips could fit in the rest of the year. This version is rebuilt so anyone can put in their own trips. The sample plan is made up.
+
+![PTO pool. A year of PTO drawn as a swimming pool, with a made-up road trip that drains it 17.5 hours below the floor.](assets/screenshot.png)
 
 ## What you can decide with it
 
