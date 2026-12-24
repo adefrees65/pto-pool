@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTO planner</title>
+<meta name="description" content="Plan your trips for the year and see whether you'll have enough PTO.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p class="name">PTO planner</p>
+  <div class="actions">
+    <button type="button" id="own" class="main">Start my own plan</button>
+    <button type="button" id="sample">Show the sample</button>
+    <button type="button" id="save">Save a copy</button>
+    <button type="button" id="open">Open a copy</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main>
+  <section class="answer">
+    <h1 id="headline"></h1>
+    <p id="detail"></p>
+    <p id="sampleNote" class="quiet">This is a made-up plan, so change anything. Try switching a road trip day to flex or remote.</p>
+    <p id="status" role="status"></p>
+  </section>
+
+  <div class="columns">
+    <div class="work">
+      <section aria-labelledby="tripsH">
+        <div class="head"><h2 id="tripsH">Trips</h2><button type="button" id="add">Add a trip</button></div>
+        <div id="trips"></div>
+      </section>
+
+      <section aria-labelledby="chartH">
+        <h2 id="chartH">Your balance over time</h2>
+        <p class="quiet">Hours of PTO left each day. Shaded areas are trips.</p>
+        <div id="chart" class="chart"></div>
+      </section>
+
+      <section aria-labelledby="calH">
+        <div class="head"><h2 id="calH">Calendar</h2><div id="years" class="seg" role="group" aria-label="Year"></div></div>
+        <fieldset class="brush"><legend>Choose a kind of day, then select dates to mark them</legend><div id="brush"></div></fieldset>
+        <div id="calendar" class="months"></div>
+      </section>
+    </div>
+
+    <aside>
+      <section aria-labelledby="setH">
+        <h2 id="setH">Your PTO</h2>
+        <p class="quiet">Your pay stub or HR system should have these.</p>
+        <form id="settings">
+          <label>Hours you have now<input name="balance" type="number" step="any"></label>
+          <label>As of<input name="asOf" type="date"></label>
+          <label>Hours added each payday<input name="accrual" type="number" step="any" min="0"></label>
+          <label>Paid<select name="every"><option value="7">Every week</option><option value="14">Every two weeks</option><option value="semimonthly">15th and last day</option><option value="monthly">Once a month</option></select></label>
+          <label>Next payday<input name="payday" type="date"></label>
+          <label>Hours in a day off<input name="hoursPerDay" type="number" step="any" min="0"></label>
+          <label>Most hours you can hold<input name="cap" type="number" step="any" min="0" placeholder="No limit"></label>
+          <label>Most hours kept into January<input name="carryover" type="number" step="any" min="0" placeholder="All of them"></label>
+          <label>Flex days you have now<input name="flex" type="number" step="1" min="0"></label>
+          <label class="check"><input name="flexExpires" type="checkbox"> Flex days expire December 31</label>
+        </form>
+      </section>
+      <section aria-labelledby="holH">
+        <h2 id="holH">Holidays</h2>
+        <p class="quiet">Common US holidays are filled in. If you can work one and take a day later, choose "Earns flex".</p>
+        <ul id="holidays"></ul>
+        <form id="addHoliday">
+          <label>Date<input name="date" type="date" required></label>
+          <label>Name<input name="name" type="text" maxlength="60" required></label>
+          <button>Add a holiday</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer>
+  <p>Your plan stays in this browser and is never sent anywhere. Check the totals against your HR system before you book.</p>
+</footer>
+<script src="planner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
