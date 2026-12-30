@@ -27,6 +27,8 @@ button:hover { background: var(--wall); }
 header.band { padding-block: 22px 26px; }
 .name { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; margin-bottom: clamp(20px, 3vw, 34px); }
 .name svg { width: 30px; height: 30px; }
+h1 a { color: inherit; text-decoration: underline; text-decoration-color: var(--ring); text-decoration-thickness: 4px; text-underline-offset: .12em; }
+article { scroll-margin-top: 16px; }
 #detail { font-size: clamp(17px, 1.7vw, 20px); margin-top: 12px; }
 
 #pool { position: relative; }
@@ -35,9 +37,9 @@ header.band { padding-block: 22px 26px; }
 .tip { position: absolute; top: 44px; pointer-events: none; background: var(--ink); color: #fff; border-radius: 6px; padding: 7px 12px; font-size: 14px; line-height: 1.3; white-space: nowrap; }
 .tip b { display: block; font-size: 18px; }
 
-.sign { background: var(--sun); padding-block: clamp(28px, 4vw, 48px); }
-.fill { font-size: clamp(20px, 2.5vw, 30px); line-height: 1.75; letter-spacing: -.015em; }
-.fill input, .fill select { height: 1.45em; padding: 0 .3em; border: 0; border-bottom: 3px solid var(--ink); border-radius: 4px 4px 0 0; background: #fff; font-weight: 600; vertical-align: baseline; }
+.sign { border-top: 2px solid var(--wall); padding-block: clamp(28px, 4vw, 48px); }
+.fill { font-size: clamp(18px, 1.8vw, 22px); line-height: 1.75; letter-spacing: -.015em; }
+.fill input, .fill select { height: 1.45em; padding: 0 .3em; border: 0; border-bottom: 3px solid var(--ink); border-radius: 4px 4px 0 0; background: var(--weekend); font-weight: 600; vertical-align: baseline; }
 .fill input[type=number] { width: 3.6em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .fill .tiny { width: 2.2em !important; }
 .fill input::-webkit-outer-spin-button, .fill input::-webkit-inner-spin-button { appearance: none; margin: 0; }
@@ -57,7 +59,6 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; width: fit-conten
 #holidays li { display: grid; grid-template-columns: minmax(0, 1fr) 122px 44px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--ink); font-size: 15px; line-height: 1.25; }
 #holidays small { display: block; font-size: 13px; }
 #holidays button { border: 0; padding: 0; font-size: 22px; }
-.sign button:not(.main):hover { background: #fff; }
 .newHoliday { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 170px) auto; gap: 10px; align-items: end; margin-top: 14px; }
 
 .key { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; margin-top: 12px; }

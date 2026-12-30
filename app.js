@@ -55,7 +55,7 @@
     const live = counted(), s = result.short;
     if (s) {
       const t = live.find(x => s.date >= x.start && s.date <= x.end), n = Math.ceil(s.hours / plan.settings.hoursPerDay);
-      $('headline').textContent = t ? `${t.name || 'Your trip'} is ${hrs(s.hours)} short` : `You're ${hrs(s.hours)} short on ${long(s.date)}`;
+      $('headline').replaceChildren(t ? el('a', { href: '#card-' + t.id }, `${t.name || 'Your trip'} is ${hrs(s.hours)} short`) : `You're ${hrs(s.hours)} short on ${long(s.date)}`);
       $('detail').textContent = `Make ${count(n, 'PTO day')} flex or remote by ${show(s.date)}, or ${t ? 'go' : 'take it'} later.`;
       return;
     }
@@ -156,7 +156,7 @@
       start.onchange = () => { edit({ start: start.value }); end.value = plan.trips.find(x => x.id === t.id).end; };
       end.onchange = () => edit({ end: end.value });
       const fill = (use, text) => el('button', { type: 'button', onclick: () => { plan = P.fillTrip(plan, t.id, use); update(); } }, text);
-      return el('article', {},
+      return el('article', { id: 'card-' + t.id, tabIndex: -1 },
         el('input', { className: 'title', id: 'name-' + t.id, value: t.name, maxLength: 60, ariaLabel: 'Trip name', placeholder: 'Name this trip', oninput: e => edit({ name: e.target.value }) }),
         el('div', { className: 'dates' }, start, 'to', end), out,
         el('div', { className: 'tools' },
