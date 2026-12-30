@@ -71,7 +71,7 @@
     let lo = Math.min(0, ...vals), hi = Math.max(8, ...vals);
     const step = [4, 10, 20, 40, 80, 100, 200, 400, 1000, 5000].find(s => (hi - lo) / s <= 4) || (hi - lo) / 4;
     hi = Math.max(hi * 1.12, step);
-    const T = small ? 58 : 66, H = small ? 350 : 420, F = 40, L = small ? 58 : Math.max(76, (W - 1200) / 2 + 60), R = small ? 14 : 48;
+    const T = small ? 24 : 66, H = small ? 316 : 420, F = 40, L = small ? 58 : Math.max(76, (W - 1200) / 2 + 60), R = small ? 14 : 48;
     const pad = lo < 0 ? 12 : 0;
     const x = i => L + i / Math.max(1, days.length - 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - F - pad);
     const at = d => Math.max(0, Math.min(days.length - 1, Math.round((Date.parse(d) - Date.parse(days[0].date)) / 864e5)));
@@ -103,8 +103,8 @@
       const i = at(t.end), cx = x(i), v = days[i].balance, cy = v < 0 ? y(v) - 4 : y(v), size = small ? 30 : 40;
       const max = small ? 16 : 26, name = t.name.length > max ? t.name.slice(0, max - 1).trim() + '…' : t.name, w = name.length * 7.6;
       const nx = Math.max(12, Math.min(cx - w / 2, W - w - 12)), row = nx > ends[1] + 12 ? 1 : nx > ends[0] + 12 ? 0 : -1;
-      s.append(svg('path', { d: `M${cx} ${row === 0 ? 22 : 44}V${cy - size / 2}`, stroke: '#0c2a4d', 'stroke-width': 1.5, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
-      if (row >= 0) { ends[row] = nx + w; s.append(svg('text', { x: nx, y: row ? 40 : 18 }, name)); }
+      if (!small) s.append(svg('path', { d: `M${cx} ${row === 0 ? 22 : 44}V${cy - size / 2}`, stroke: '#0c2a4d', 'stroke-width': 1.5, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
+      if (!small && row >= 0) { ends[row] = nx + w; s.append(svg('text', { x: nx, y: row ? 40 : 18 }, name)); }
       s.append(svg('use', { href: '#ring', x: cx - size / 2, y: cy - size / 2, width: size, height: size }));
     });
 
@@ -135,7 +135,7 @@
     const b = el('button', { type: 'button', 'data-key': r.date, className: `day ${type}${r.under ? ' dry' : ''}`, title: holiday ? holiday.name : '',
       ariaLabel: `${show(r.date, { weekday: 'long', month: 'long' })}: ${r.flexShort ? 'flex day you will not have yet, counted as PTO' : NAMES[r.type]}${holiday ? `, ${holiday.name}` : ''}. ${left(r.balance)}. Tap to change.` },
       big && r.date.endsWith('-01') ? show(r.date) : String(+r.date.slice(8)), icon(type));
-    if (big && P.dow(r.date) === 5) b.append(el('small', {}, r.balance < 0 ? `${num(r.balance)} hr` : `${num(r.balance)} left`));
+    if (big && P.dow(r.date) === 5) b.append(el('small', {}, String(num(r.balance)), el('span', {}, r.balance < 0 ? ' hr' : ' left')));
     b.onclick = () => {
       const d = r.date, inside = t => d >= t.start && d <= t.end;
       if (!big && plan.trips.some(t => t.skip && inside(t)) && !plan.trips.some(t => !t.skip && inside(t))) return say("That day is in a maybe trip. Change it up in Trips.");
@@ -241,6 +241,7 @@
   function swap(next, sample) { plan = next; isSample = sample; allMonths = false; fillSettings(); buildTrips(); update(); }
   const sure = () => isSample || confirm('This replaces the plan on this page. Save a copy first if you want to keep it.');
   $('own').onclick = () => { swap(P.blankPlan(today), false); const b = $('settings').elements.balance; b.focus(); b.select(); };
+  $('ownTop').onclick = $('own').onclick;
   $('sample').onclick = () => { if (sure()) { swap(P.samplePlan(today), true); scrollTo(0, 0); } };
   $('more').onclick = () => { allMonths = true; drawYear(); };
   $('save').onclick = () => {

@@ -31,6 +31,9 @@ h1 a { color: inherit; text-decoration: underline; text-decoration-color: var(--
 article { scroll-margin-top: 16px; }
 #detail { font-size: clamp(17px, 1.7vw, 20px); margin-top: 12px; }
 
+#sampleNote { margin-top: 8px; font-size: 15px; color: var(--soft); }
+#sampleNote button { padding: 0 4px; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
 #pool { position: relative; }
 #pool > svg { display: block; width: 100%; }
 #pool text { font: 600 14px Franklin, Arial, sans-serif; fill: var(--ink); }
@@ -73,7 +76,7 @@ summary { cursor: pointer; font-weight: 600; min-height: 32px; width: fit-conten
 .dates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
 .dates input { height: 40px; border: 0; padding: 0 6px 0 0; background: transparent; width: 140px; }
 .dates input:hover { background: var(--weekend); }
-.verdict { min-height: 48px; margin-top: 6px; }
+.verdict { min-height: 48px; margin: 6px 0 12px; }
 .verdict b { font-size: 18px; } .verdict b.bad { color: var(--alarm); }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .week > span { font-size: 13px; color: var(--soft); text-align: center; }
@@ -113,6 +116,6 @@ footer { display: grid; gap: 16px; }
 #status:empty { opacity: 0; padding: 0; }
 @media (max-width: 760px) {
   .rules { grid-template-columns: minmax(0, 1fr); }
-  .day { min-height: 66px; padding: 6px 5px; } .day svg { width: 24px; height: 24px; } #trips .day small { display: none; }
+  .day { min-height: 66px; padding: 6px 5px; } .day svg { width: 24px; height: 24px; } #trips .day small span { display: none; }
   .newHoliday { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
